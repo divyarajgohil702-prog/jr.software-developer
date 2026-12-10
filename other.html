@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Animated Portfolio</title>
+
+<style>
+
+/* ===== BASIC DESIGN ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #081b29;
+    color: white;
+}
+
+/* ===== NAVIGATION ===== */
+header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    background: rgba(8,27,41,0.95);
+    backdrop-filter: blur(10px);
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.logo span, .heading span {
+    color: #00eeff;
+}
+
+.navbar ul {
+    display: flex;
+    list-style: none;
+    gap: 25px;
+}
+
+.navbar ul li a {
+    color: white;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.navbar ul li a:hover {
+    color: #00eeff;
+}
+
+/* ===== HOME SECTION ===== */
+.home {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 130px 8% 60px;
+    gap: 40px;
+}
+
+.home-content {
+    max-width: 600px;
+    animation: slideRight 1.2s ease;
+}
+
+.home-content h3 {
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+.home-content h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.home-content h1 span {
+    color: #00eeff;
+}
+
+.home-content p {
+    color: #c6d5df;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 14px 30px;
+    background: #00eeff;
+    color: #081b29;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 30px;
+    box-shadow: 0 0 15px #00eeff;
+    transition: 0.4s;
+}
+
+.btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 30px #00eeff;
+}
+
+/* ===== ANIMATED CIRCLE ===== */
+.circle {
+    width: 270px;
+    height: 270px;
+    border: 5px solid #00eeff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 30px #00eeff;
+    animation: float 3s ease-in-out infinite;
+}
+
+.inner-circle {
+    width: 210px;
+    height: 210px;
+    background: #102f43;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: #00eeff;
+}
+
+/* ===== COMMON SECTION ===== */
+section:not(.home) {
+    padding: 90px 8%;
+    text-align: center;
+}
+
+.heading {
+    font-size: 38px;
+    margin-bottom: 40px;
+}
+
+/* ===== ABOUT ===== */
+.about p {
+    max-width: 750px;
+    margin: auto;
+    line-height: 1.9;
+    color: #c6d5df;
+    font-size: 17px;
+}
+
+/* ===== SKILLS ===== */
+.skill-container,
+.project-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.skill-card,
+.project-card {
+    width: 260px;
+    padding: 35px 20px;
+    background: #102f43;
+    border: 1px solid #00eeff;
+    border-radius: 15px;
+    transition: 0.4s;
+}
+
+.skill-card h3,
+.project-card h3 {
+    color: #00eeff;
+    margin-bottom: 15px;
+}
+
+.skill-card p,
+.project-card p {
+    color: #c6d5df;
+    line-height: 1.7;
+}
+
+.skill-card:hover,
+.project-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 0 25px #00eeff;
+}
+
+/* ===== CONTACT ===== */
+.contact p {
+    margin-bottom: 25px;
+    color: #c6d5df;
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background: #06131d;
+    padding: 25px;
+    text-align: center;
+    color: #c6d5df;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes slideRight {
+    from {
+        opacity: 0;
+        transform: translateX(-60px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media(max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .navbar ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .home {
+        flex-direction: column;
+        text-align: center;
+        padding-top: 190px;
+    }
+
+    .home-content h1 {
+        font-size: 34px;
+    }
+
+    .circle {
+        width: 220px;
+        height: 220px;
+    }
+
+    .inner-circle {
+        width: 165px;
+        height: 165px;
+    }
+
+    .heading {
+        font-size: 30px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<header>
+<nav class="navbar">
+
+    <h2 class="logo">My<span>Portfolio</span></h2>
+
+    <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+
+</nav>
+</header>
+
+<!-- ===== HOME ===== -->
+<section class="home" id="home">
+
+    <div class="home-content">
+
+        <h3>Hello, Welcome to my Website</h3>
+
+        <h1>I'm a <span>Web Developer</span></h1>
+
+        <p>
+            I create beautiful, modern and responsive websites
+            using HTML, CSS and JavaScript. Welcome to my
+            personal portfolio website.
+        </p>
+
+        <a href="#about" class="btn">Explore More</a>
+
+    </div>
+
+    <div class="circle">
+        <div class="inner-circle">
+            WEB<br>DESIGN
+        </div>
+    </div>
+
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section class="about" id="about">
+
+    <h2 class="heading">About <span>Me</span></h2>
+
+    <p>
+        I am a passionate student and beginner web developer.
+        I love learning new technologies, creating creative
+        designs and building modern websites. My goal is to
+        become a professional full-stack developer.
+    </p>
+
+</section>
+
+<!-- ===== SKILLS ===== -->
+<section class="skills" id="skills">
+
+    <h2 class="heading">My <span>Skills</span></h2>
+
+    <div class="skill-container">
+
+        <div class="skill-card">
+            <h3>HTML</h3>
+            <p>Creating website structure and content.</p>
+        </div>
+
+        <div class="skill-card">
+            <h3>CSS</h3>
+            <p>Designing attractive websites and animations.</p>
+        </div>
+
+        <div class="skill-card">
+            <h3>JavaScript</h3>
+            <p>Adding functionality and interactions.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ===== PROJECTS ===== -->
+<section class="projects" id="projects">
+
+    <h2 class="heading">My <span>Projects</span></h2>
+
+    <div class="project-container">
+
+        <div class="project-card">
+            <h3>Portfolio Website</h3>
+            <p>My personal portfolio website.</p>
+        </div>
+
+        <div class="project-card">
+            <h3>Watch Store</h3>
+            <p>An online watch shopping website.</p>
+        </div>
+
+        <div class="project-card">
+            <h3>Student Management</h3>
+            <p>A website for managing student information.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section class="contact" id="contact">
+
+    <h2 class="heading">Contact <span>Me</span></h2>
+
+    <p>Email: yourname@gmail.com</p>
+
+    <a href="mailto:yourname@gmail.com" class="btn">
+        Send Message
+    </a>
+
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+
+    <p>© 2026 My Portfolio | Created with HTML & CSS</p>
+
+</footer>
+
+</body>
+</html>
