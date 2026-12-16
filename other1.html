@@ -1,0 +1,1202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earth Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<style>
+:root {
+    --bg: #eaf7ff;
+    --panel: #ffffff;
+    --text: #14283d;
+    --muted: #60758a;
+    --blue: #168eea;
+    --border: #d9e8f2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: 0.3s;
+}
+
+body.dark {
+    --bg: #071725;
+    --panel: #10283c;
+    --text: #e8f5ff;
+    --muted: #a4bbce;
+    --border: #244257;
+}
+
+header {
+    padding: 18px 4%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: var(--blue);
+    color: white;
+    font-weight: bold;
+}
+
+main {
+    max-width: 1450px;
+    margin: auto;
+    padding: 25px 4%;
+}
+
+h1 {
+    font-size: 35px;
+}
+
+p {
+    color: var(--muted);
+}
+
+.search {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+input {
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+}
+
+.search input {
+    flex: 1;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1.6fr 0.9fr;
+    gap: 18px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.panel-title {
+    padding: 17px;
+    border-bottom: 1px solid var(--border);
+    font-weight: bold;
+}
+
+#globe {
+    width: 100%;
+    height: 470px;
+    cursor: grab;
+}
+
+.globe-area {
+    position: relative;
+    background: linear-gradient(#bfeaff, #e9f8ff);
+}
+
+body.dark .globe-area {
+    background: #071725;
+}
+
+.controls {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    display: grid;
+    gap: 8px;
+}
+
+.controls button {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    padding: 0;
+}
+
+.weather {
+    padding: 20px;
+}
+
+.temperature {
+    font-size: 48px;
+    font-weight: bold;
+}
+
+.weather-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.metric {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-radius: 12px;
+}
+
+.metric span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.metric b {
+    display: block;
+    margin-top: 8px;
+    font-size: 18px;
+}
+
+.alert {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    font-weight: bold;
+}
+
+.blue { border-left: 7px solid #2587e8; }
+.green { border-left: 7px solid #22a45a; }
+.orange { border-left: 7px solid #f28c28; }
+.red { border-left: 7px solid #e53935; }
+
+.lower {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.incident {
+    padding: 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+.chat-box {
+    height: 280px;
+    display: flex;
+    flex-direction: column;
+}
+
+.messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.message {
+    padding: 10px;
+    margin-bottom: 10px;
+    background: var(--bg);
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.user {
+    background: #d9efff;
+    color: #16466d;
+    text-align: right;
+}
+
+.chat-input {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+}
+
+.chat-input input {
+    flex: 1;
+    min-width: 0;
+}
+
+.location-details {
+    padding: 20px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--muted);
+}
+
+@media(max-width: 850px) {
+    .layout,
+    .lower {
+        grid-template-columns: 1fr;
+    }
+
+    #globe {
+        height: 350px;
+    }
+}
+
+@media(max-width: 500px) {
+    header {
+        padding: 14px;
+    }
+
+    main {
+        padding: 18px 12px;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+    .search {
+        flex-wrap: wrap;
+    }
+
+    .search input {
+        width: 100%;
+        flex-basis: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🌍 EARTH DASHBOARD</div>
+
+    <div>
+        <button onclick="toggleTheme()">🌙 Theme</button>
+        <button onclick="enableNotifications()">🔔 Alerts</button>
+    </div>
+</header>
+
+<main>
+
+    <h1>Explore Our Living Planet</h1>
+    <p>Global Earth, weather and natural disaster monitoring system.</p>
+
+    <div class="search">
+        <input
+            id="searchInput"
+            list="places"
+            placeholder="Search city: Bhavnagar, Mumbai, London..."
+        >
+
+        <datalist id="places">
+            <option value="Bhavnagar">
+            <option value="Ahmedabad">
+            <option value="Mumbai">
+            <option value="New Delhi">
+            <option value="London">
+            <option value="Tokyo">
+            <option value="New York">
+            <option value="Sydney">
+            <option value="Dubai">
+        </datalist>
+
+        <button onclick="searchLocation()">Search</button>
+    </div>
+
+    <div class="layout">
+
+        <!-- 3D EARTH -->
+        <section class="panel globe-area">
+
+            <div class="panel-title">
+                🌎 Interactive 3D Earth – 360° View
+            </div>
+
+            <div id="globe"></div>
+
+            <div class="controls">
+                <button onclick="zoomIn()">+</button>
+                <button onclick="zoomOut()">−</button>
+                <button onclick="resetEarth()">⌂</button>
+            </div>
+
+        </section>
+
+        <!-- WEATHER INFORMATION -->
+        <div>
+
+            <section class="panel">
+                <div class="panel-title">🌤 Selected Location Weather</div>
+
+                <div class="weather">
+
+                    <h3 id="placeName">Bhavnagar, Gujarat, India</h3>
+
+                    <div class="temperature" id="temperature">31°C</div>
+
+                    <h3 id="condition">Partly Cloudy 🌤️</h3>
+
+                    <div class="weather-grid">
+
+                        <div class="metric">
+                            <span>Humidity</span>
+                            <b id="humidity">64%</b>
+                        </div>
+
+                        <div class="metric">
+                            <span>Wind Speed</span>
+                            <b id="wind">14 km/h</b>
+                        </div>
+
+                        <div class="metric">
+                            <span>Rainfall</span>
+                            <b id="rain">0.4 mm</b>
+                        </div>
+
+                        <div class="metric">
+                            <span>Feels Like</span>
+                            <b id="feels">34°C</b>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ALERT SYSTEM -->
+            <section class="panel">
+
+                <div class="panel-title">⚠️ Weather Alert System</div>
+
+                <div class="alert blue">❄️ Snow Alert – Blue</div>
+                <div class="alert green">🌧️ Rain Alert – Green</div>
+                <div class="alert orange">🔥 Heat Alert – Orange</div>
+                <div class="alert red">🚨 High Risk Alert – Red</div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- NATURAL DISASTER MONITOR -->
+    <div class="lower">
+
+        <section class="panel">
+
+            <div class="panel-title">🌪️ Natural Incident Monitor</div>
+
+            <div class="incident">
+                <b>Heavy Rainfall Watch</b>
+                <p>Western India – Sample event</p>
+                <span class="green">MODERATE</span>
+            </div>
+
+            <div class="incident">
+                <b>High Temperature</b>
+                <p>Central Region – Sample event</p>
+                <span class="orange">HIGH</span>
+            </div>
+
+            <div class="incident">
+                <b>Snowfall Observation</b>
+                <p>Northern Mountains – Sample event</p>
+                <span class="blue">LOW</span>
+            </div>
+
+            <div class="incident">
+                <b>Tornado Monitoring</b>
+                <p>Sample incident – Not a live alert</p>
+                <span class="red">HIGH</span>
+            </div>
+
+        </section>
+
+        <!-- AI CHATBOT -->
+        <section class="panel">
+
+            <div class="panel-title">🤖 AI Weather Assistant</div>
+
+            <div class="chat-box">
+
+                <div class="messages" id="messages">
+
+                    <div class="message">
+                        Hello! I am your Earth Dashboard assistant.
+                        Ask me about weather, rainfall, temperature
+                        and natural disasters.
+                    </div>
+
+                </div>
+
+                <div class="chat-input">
+
+                    <input
+                        id="chatInput"
+                        placeholder="Ask something about weather..."
+                    >
+
+                    <button onclick="sendMessage()">Send</button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- LOCATION DETAILS -->
+    <section class="panel">
+
+        <div class="panel-title">
+            📍 Location Details & Historical Information
+        </div>
+
+        <div class="location-details">
+
+            <h2 id="detailTitle">Bhavnagar, Gujarat</h2>
+
+            <p id="detailText">
+                Bhavnagar is a coastal city in Gujarat, India.
+                Select a location to see its information here.
+            </p>
+
+            <p>
+                🌧 Previous Year Rainfall: Live API required
+            </p>
+
+            <p>
+                🌍 Country, State and City Information
+            </p>
+
+            <p>
+                📊 Historical Weather Data: API required
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    EARTH DASHBOARD | Planet • Weather • Natural Disasters
+    <br>
+    Demonstration project – not an official emergency warning service.
+</footer>
+
+<script>
+
+// =====================================
+// 1. LOCATION DATABASE (DEMO DATA)
+// =====================================
+
+const locations = {
+
+    "Bhavnagar": {
+        state: "Gujarat",
+        country: "India",
+        lat: 21.7645,
+        lon: 72.1519,
+        temp: 31,
+        condition: "Partly Cloudy",
+        humidity: 64,
+        wind: 14,
+        rain: "0.4 mm",
+        feels: 34
+    },
+
+    "Ahmedabad": {
+        state: "Gujarat",
+        country: "India",
+        lat: 23.0225,
+        lon: 72.5714,
+        temp: 33,
+        condition: "Sunny",
+        humidity: 48,
+        wind: 11,
+        rain: "0 mm",
+        feels: 35
+    },
+
+    "Mumbai": {
+        state: "Maharashtra",
+        country: "India",
+        lat: 19.076,
+        lon: 72.8777,
+        temp: 30,
+        condition: "Humid",
+        humidity: 76,
+        wind: 18,
+        rain: "1.2 mm",
+        feels: 35
+    },
+
+    "New Delhi": {
+        state: "Delhi",
+        country: "India",
+        lat: 28.6139,
+        lon: 77.209,
+        temp: 29,
+        condition: "Hazy",
+        humidity: 52,
+        wind: 9,
+        rain: "0 mm",
+        feels: 30
+    },
+
+    "London": {
+        state: "England",
+        country: "United Kingdom",
+        lat: 51.5072,
+        lon: -0.1276,
+        temp: 12,
+        condition: "Cloudy",
+        humidity: 70,
+        wind: 16,
+        rain: "0.8 mm",
+        feels: 10
+    },
+
+    "Tokyo": {
+        state: "Tokyo",
+        country: "Japan",
+        lat: 35.6762,
+        lon: 139.6503,
+        temp: 18,
+        condition: "Clear",
+        humidity: 55,
+        wind: 10,
+        rain: "0 mm",
+        feels: 18
+    },
+
+    "New York": {
+        state: "New York",
+        country: "United States",
+        lat: 40.7128,
+        lon: -74.006,
+        temp: 16,
+        condition: "Light Rain",
+        humidity: 81,
+        wind: 21,
+        rain: "2.1 mm",
+        feels: 14
+    },
+
+    "Sydney": {
+        state: "New South Wales",
+        country: "Australia",
+        lat: -33.8688,
+        lon: 151.2093,
+        temp: 23,
+        condition: "Sunny",
+        humidity: 49,
+        wind: 13,
+        rain: "0 mm",
+        feels: 24
+    },
+
+    "Dubai": {
+        state: "Dubai",
+        country: "United Arab Emirates",
+        lat: 25.2048,
+        lon: 55.2708,
+        temp: 35,
+        condition: "Hot and Sunny",
+        humidity: 38,
+        wind: 12,
+        rain: "0 mm",
+        feels: 38
+    }
+
+};
+
+let selectedLocation = "Bhavnagar";
+
+
+// =====================================
+// 2. THREE.JS 3D EARTH
+// =====================================
+
+let scene, camera, renderer, earth, clouds;
+
+let zoom = 3.25;
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+function initEarth() {
+
+    const container = document.getElementById("globe");
+
+    if (!window.THREE) {
+        container.innerHTML = "Three.js requires an internet connection.";
+        return;
+    }
+
+    scene = new THREE.Scene();
+
+    camera = new THREE.PerspectiveCamera(
+        42,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        100
+    );
+
+    camera.position.z = zoom;
+
+    renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true
+    });
+
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, 2)
+    );
+
+    renderer.setSize(
+        container.clientWidth,
+        container.clientHeight
+    );
+
+    container.appendChild(renderer.domElement);
+
+    // Lighting
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+
+    const light = new THREE.DirectionalLight(
+        0xffffff,
+        2
+    );
+
+    light.position.set(4, 2, 5);
+
+    scene.add(light);
+
+    // Earth Sphere
+
+    const geometry = new THREE.SphereGeometry(
+        1,
+        64,
+        64
+    );
+
+    const material = new THREE.MeshPhongMaterial({
+        color: 0x6aaed8,
+        shininess: 12
+    });
+
+    earth = new THREE.Mesh(geometry, material);
+
+    scene.add(earth);
+
+    // Earth Texture
+
+    const loader = new THREE.TextureLoader();
+
+    loader.load(
+        "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg",
+        function(texture) {
+            earth.material.map = texture;
+            earth.material.needsUpdate = true;
+        }
+    );
+
+    // Clouds
+
+    const cloudGeometry = new THREE.SphereGeometry(
+        1.012,
+        48,
+        48
+    );
+
+    clouds = new THREE.Mesh(
+        cloudGeometry,
+        new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.08,
+            wireframe: true
+        })
+    );
+
+    scene.add(clouds);
+
+    // Location markers
+
+    Object.keys(locations).forEach(name => {
+
+        const d = locations[name];
+
+        addMarker(
+            d.lat,
+            d.lon,
+            0x00aaff,
+            name
+        );
+
+    });
+
+    // Mouse and touch rotation
+
+    renderer.domElement.addEventListener(
+        "pointerdown",
+        function(e) {
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            renderer.domElement.setPointerCapture(e.pointerId);
+        }
+    );
+
+    renderer.domElement.addEventListener(
+        "pointermove",
+        function(e) {
+
+            if (dragging) {
+
+                earth.rotation.y +=
+                    (e.clientX - lastX) * 0.005;
+
+                earth.rotation.x +=
+                    (e.clientY - lastY) * 0.005;
+
+                clouds.rotation.copy(earth.rotation);
+
+                lastX = e.clientX;
+                lastY = e.clientY;
+
+            }
+
+        }
+    );
+
+    renderer.domElement.addEventListener(
+        "pointerup",
+        () => dragging = false
+    );
+
+    renderer.domElement.addEventListener(
+        "pointercancel",
+        () => dragging = false
+    );
+
+    // Mouse wheel zoom
+
+    renderer.domElement.addEventListener(
+        "wheel",
+        function(e) {
+
+            zoom += e.deltaY * 0.002;
+
+            zoom = Math.max(
+                1.7,
+                Math.min(6, zoom)
+            );
+
+            camera.position.z = zoom;
+
+        }
+    );
+
+    // Click location marker
+
+    const raycaster = new THREE.Raycaster();
+
+    const mouse = new THREE.Vector2();
+
+    renderer.domElement.addEventListener(
+        "click",
+        function(e) {
+
+            const rect =
+                renderer.domElement.getBoundingClientRect();
+
+            mouse.x =
+                ((e.clientX - rect.left) / rect.width) * 2 - 1;
+
+            mouse.y =
+                -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+
+            const hits = raycaster.intersectObjects(
+                earth.children
+            );
+
+            if (hits.length > 0) {
+
+                const name =
+                    hits[0].object.userData.name;
+
+                if (name) {
+                    selectLocation(name);
+                }
+
+            }
+
+        }
+    );
+
+    // Responsive globe
+
+    window.addEventListener("resize", function() {
+
+        camera.aspect =
+            container.clientWidth / container.clientHeight;
+
+        camera.updateProjectionMatrix();
+
+        renderer.setSize(
+            container.clientWidth,
+            container.clientHeight
+        );
+
+    });
+
+    animateEarth();
+
+}
+
+
+// =====================================
+// 3. ADD LOCATION MARKERS
+// =====================================
+
+function addMarker(lat, lon, color, name) {
+
+    const phi = (90 - lat) * Math.PI / 180;
+
+    const theta = (lon + 180) * Math.PI / 180;
+
+    const position = new THREE.Vector3(
+        -Math.sin(phi) * Math.cos(theta),
+        Math.cos(phi),
+        Math.sin(phi) * Math.sin(theta)
+    );
+
+    position.multiplyScalar(1.012);
+
+    const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.018, 12, 12),
+        new THREE.MeshBasicMaterial({
+            color: color
+        })
+    );
+
+    marker.position.copy(position);
+
+    marker.userData.name = name;
+
+    earth.add(marker);
+
+}
+
+
+// =====================================
+// 4. EARTH ANIMATION
+// =====================================
+
+function animateEarth() {
+
+    requestAnimationFrame(animateEarth);
+
+    if (!dragging) {
+
+        earth.rotation.y += 0.0008;
+
+        clouds.rotation.y += 0.0008;
+
+    }
+
+    renderer.render(scene, camera);
+
+}
+
+
+// =====================================
+// 5. SEARCH LOCATION
+// =====================================
+
+function searchLocation() {
+
+    const value = document
+        .getElementById("searchInput")
+        .value.trim();
+
+    if (!value) {
+        alert("Please enter a location.");
+        return;
+    }
+
+    selectLocation(value);
+
+}
+
+
+// =====================================
+// 6. SELECT LOCATION AND WEATHER
+// =====================================
+
+function selectLocation(name) {
+
+    const key = Object.keys(locations).find(
+        city => city.toLowerCase() === name.toLowerCase()
+    );
+
+    if (!key) {
+        alert("Location not available in demo database.");
+        return;
+    }
+
+    selectedLocation = key;
+
+    const d = locations[key];
+
+    document.getElementById("placeName").textContent =
+        key + ", " + d.state + ", " + d.country;
+
+    document.getElementById("temperature").textContent =
+        d.temp + "°C";
+
+    document.getElementById("condition").textContent =
+        d.condition;
+
+    document.getElementById("humidity").textContent =
+        d.humidity + "%";
+
+    document.getElementById("wind").textContent =
+        d.wind + " km/h";
+
+    document.getElementById("rain").textContent =
+        d.rain;
+
+    document.getElementById("feels").textContent =
+        d.feels + "°C";
+
+    document.getElementById("detailTitle").textContent =
+        key + ", " + d.state;
+
+    document.getElementById("detailText").textContent =
+        key + " is located in " + d.state +
+        ", " + d.country +
+        ". These are sample weather values. Connect a real weather API for live information.";
+
+}
+
+
+// =====================================
+// 7. ZOOM FUNCTIONS
+// =====================================
+
+function zoomIn() {
+
+    zoom = Math.max(1.7, zoom - 0.35);
+
+    if (camera) {
+        camera.position.z = zoom;
+    }
+
+}
+
+function zoomOut() {
+
+    zoom = Math.min(6, zoom + 0.35);
+
+    if (camera) {
+        camera.position.z = zoom;
+    }
+
+}
+
+function resetEarth() {
+
+    zoom = 3.25;
+
+    if (camera) {
+        camera.position.z = zoom;
+    }
+
+    if (earth) {
+        earth.rotation.set(0, 0, 0);
+        clouds.rotation.set(0, 0, 0);
+    }
+
+}
+
+
+// =====================================
+// 8. DARK AND LIGHT MODE
+// =====================================
+
+function toggleTheme() {
+
+    document.body.classList.toggle("dark");
+
+}
+
+
+// =====================================
+// 9. BROWSER ALERT NOTIFICATIONS
+// =====================================
+
+async function enableNotifications() {
+
+    if (!("Notification" in window)) {
+        alert("Browser notifications not supported.");
+        return;
+    }
+
+    const permission =
+        await Notification.requestPermission();
+
+    if (permission === "granted") {
+
+        new Notification("Earth Dashboard", {
+            body: "Demo notifications are enabled."
+        });
+
+    } else {
+
+        alert("Notification permission not granted.");
+
+    }
+
+}
+
+
+// =====================================
+// 10. AI CHATBOT DEMO
+// =====================================
+
+function sendMessage() {
+
+    const input =
+        document.getElementById("chatInput");
+
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    addChatMessage(question, "user");
+
+    input.value = "";
+
+    setTimeout(function() {
+
+        const answer = chatbotReply(question);
+
+        addChatMessage(answer, "bot");
+
+    }, 400);
+
+}
+
+
+function addChatMessage(text, type) {
+
+    const messages =
+        document.getElementById("messages");
+
+    const div = document.createElement("div");
+
+    div.className = "message";
+
+    if (type === "user") {
+        div.classList.add("user");
+    }
+
+    div.textContent = text;
+
+    messages.appendChild(div);
+
+    messages.scrollTop = messages.scrollHeight;
+
+}
+
+
+function chatbotReply(question) {
+
+    const q = question.toLowerCase();
+
+    const d = locations[selectedLocation];
+
+    if (q.includes("rain")) {
+
+        return selectedLocation +
+            " sample rainfall: " + d.rain +
+            ". Historical rainfall requires a weather API.";
+
+    }
+
+    if (
+        q.includes("weather") ||
+        q.includes("temperature") ||
+        q.includes("hot")
+    ) {
+
+        return selectedLocation +
+            ": " + d.temp + "°C, " +
+            d.condition +
+            ", humidity " + d.humidity +
+            "% and wind " + d.wind +
+            " km/h. This is demo data.";
+
+    }
+
+    if (
+        q.includes("alert") ||
+        q.includes("disaster")
+    ) {
+
+        return "Snow alerts are blue, rain alerts are green, heat alerts are orange and high-risk alerts are red. Current incident records are demonstration data.";
+
+    }
+
+    if (q.includes("bhavnagar")) {
+
+        return "Bhavnagar is a coastal city in Gujarat, India.";
+
+    }
+
+    return "I can answer demo questions about weather, temperature, rainfall, wind, humidity and disaster alerts. A real AI API is required for an actual AI assistant.";
+
+}
+
+
+// =====================================
+// 11. INITIALIZE PROJECT
+// =====================================
+
+initEarth();
+
+selectLocation("Bhavnagar");
+
+</script>
+
+</body>
+</html>
